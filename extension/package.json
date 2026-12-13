@@ -2,7 +2,7 @@
   "name": "gibbly",
   "displayName": "Gibbly",
   "description": "A pixel-art gibbon (or monkey, macaque, sea lion, capybara or dachshund) that lives in your editor and reacts to Claude Code and to your code.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "endlessloop2",
   "license": "MIT",
   "repository": {
@@ -28,7 +28,8 @@
     "claude",
     "pixel art",
     "antigravity",
-    "mascota"
+    "mascota",
+    "spanish"
   ],
   "icon": "media/icon.png",
   "extensionKind": [
@@ -51,43 +52,43 @@
     "commands": [
       {
         "command": "gibbly.selectPet",
-        "title": "Elegir mascota",
+        "title": "%command.selectPet%",
         "category": "Gibbly",
         "icon": "$(arrow-swap)"
       },
       {
         "command": "gibbly.rename",
-        "title": "Renombrar mascota",
+        "title": "%command.rename%",
         "category": "Gibbly",
         "icon": "$(edit)"
       },
       {
         "command": "gibbly.feed",
-        "title": "Dar de comer",
+        "title": "%command.feed%",
         "category": "Gibbly",
         "icon": "$(heart)"
       },
       {
         "command": "gibbly.tickle",
-        "title": "Hacer cosquillas",
+        "title": "%command.tickle%",
         "category": "Gibbly",
         "icon": "$(smiley)"
       },
       {
         "command": "gibbly.testReactions",
-        "title": "Probar reacciones",
+        "title": "%command.testReactions%",
         "category": "Gibbly",
         "icon": "$(play)"
       },
       {
         "command": "gibbly.openInTab",
-        "title": "Abrir en pestaña",
+        "title": "%command.openInTab%",
         "category": "Gibbly",
         "icon": "$(window)"
       },
       {
         "command": "gibbly.show",
-        "title": "Mostrar mascota",
+        "title": "%command.show%",
         "category": "Gibbly"
       }
     ],
@@ -131,23 +132,38 @@
         "gibbly.pet": {
           "type": "string",
           "enum": [
-            "gibon",
-            "mono",
+            "gibbon",
+            "monkey",
             "punch",
             "reggie",
-            "capibara",
-            "salchicha"
+            "capybara",
+            "dachshund"
           ],
           "enumDescriptions": [
-            "Gibón dorado",
-            "Mono morado",
-            "Punch, macaco japonés bebé",
-            "Reggie, león marino",
-            "Capibara",
-            "Perro salchicha"
+            "%config.pet.gibbon%",
+            "%config.pet.monkey%",
+            "%config.pet.punch%",
+            "%config.pet.reggie%",
+            "%config.pet.capybara%",
+            "%config.pet.dachshund%"
           ],
-          "default": "gibon",
-          "description": "Mascota que se muestra."
+          "default": "gibbon",
+          "description": "%config.pet%"
+        },
+        "gibbly.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "es"
+          ],
+          "enumDescriptions": [
+            "%config.language.auto%",
+            "%config.language.en%",
+            "%config.language.es%"
+          ],
+          "default": "auto",
+          "description": "%config.language%"
         },
         "gibbly.scale": {
           "type": "number",
@@ -158,27 +174,27 @@
             5
           ],
           "default": 3,
-          "description": "Tamaño de los píxeles de la mascota."
+          "description": "%config.scale%"
         },
         "gibbly.reactToClaude": {
           "type": "boolean",
           "default": true,
-          "description": "Reaccionar a los eventos de Claude Code (requiere el plugin de Claude Code 'gibbly')."
+          "description": "%config.reactToClaude%"
         },
         "gibbly.onlyThisWorkspace": {
           "type": "boolean",
           "default": true,
-          "description": "Reaccionar solo a sesiones de Claude Code cuyo directorio está dentro de este workspace."
+          "description": "%config.onlyThisWorkspace%"
         },
         "gibbly.reactToEditor": {
           "type": "boolean",
           "default": true,
-          "description": "Reaccionar al guardar archivos y a la aparición o desaparición de errores."
+          "description": "%config.reactToEditor%"
         },
         "gibbly.eventsPath": {
           "type": "string",
           "default": "",
-          "description": "Ruta del archivo de eventos escrito por el plugin. Vacío = $GIBBLY_DIR/events.jsonl o ~/.gibbly/events.jsonl."
+          "description": "%config.eventsPath%"
         }
       }
     }

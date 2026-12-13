@@ -75,7 +75,7 @@ const root = path.join(__dirname, '..');
 function icon(size, file) {
   const scale = Math.floor((size - size / 16) / S.W);
   const c = new Canvas(size, size, '#1f1630');
-  const g = S.render('gibon', { state: 'happy', f: 0 });
+  const g = S.render('gibbon', { state: 'happy', f: 0 });
   c.blit(g, Math.round((size - S.W * scale) / 2), size - S.H * scale - Math.round(size / 16), scale);
   c.save(file);
   console.log(path.relative(path.join(root, '..'), file));
@@ -84,7 +84,7 @@ function icon(size, file) {
 // ---------- Imágenes del README ----------
 
 const DOC_BG = '#ece6f5', DOC_INK = '#3b2a55', DOC_GROUND = '#d3c8e3';
-const DOC_PETS = ['gibon', 'mono', 'punch', 'reggie', 'capibara', 'salchicha'];
+const DOC_PETS = ['gibbon', 'monkey', 'punch', 'reggie', 'capybara', 'dachshund'];
 
 // Las seis mascotas en fila, cada una en un estado distinto.
 function banner(file) {

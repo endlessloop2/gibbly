@@ -1,11 +1,20 @@
-# Gibbly: plugin de Claude Code
+# Gibbly: Claude Code plugin
 
-Este plugin conecta Claude Code con **Gibbly**, una mascota pixel art (un gibón dorado, o el compañero que elijas) que vive en VS Code y en Antigravity. Sus hooks escriben cada evento de Claude Code en `~/.gibbly/events.jsonl`: cuándo recibe tu prompt, cuándo usa una herramienta, cuándo falla, cuándo pide permiso y cuándo termina. La extensión Gibbly lee ese archivo y anima a la mascota.
+This plugin connects Claude Code to **Gibbly**, a pixel-art pet (a golden gibbon, or the companion you pick) that lives in VS Code and Antigravity. Its hooks write each Claude Code event to `~/.gibbly/events.jsonl`: when it gets your prompt, uses a tool, fails, asks for permission or finishes. The Gibbly extension reads that file and animates the pet.
 
-El plugin solo guarda metadatos (evento, herramienta y carpeta), nunca el texto de tus prompts ni de tus archivos. Los hooks frecuentes corren en segundo plano, así que no frenan a Claude.
+The plugin only records metadata (event, tool and folder), never the text of your prompts or files. Frequent hooks run in the background, so they don't slow Claude down.
 
-Necesita la extensión Gibbly instalada en VS Code o Antigravity. Lee el [README principal](../README.md) para instalarla.
+Install it from Claude Code:
 
-Comando incluido: `/gibbly:mascota <gibon|mono|punch|reggie|capibara|salchicha>` cambia la mascota desde Claude Code.
+```
+/plugin install gibbly --marketplace endlessloop2/gibbly
+```
 
-Licencia MIT © 2026 endlessloop2.
+It needs the Gibbly extension in VS Code or Antigravity. See the [main README](../README.md) to install it.
+
+Commands:
+
+- `/gibbly:pet <gibbon|monkey|punch|reggie|capybara|dachshund>` switches the pet from Claude Code.
+- `/gibbly:mascota <gibon|mono|punch|reggie|capibara|salchicha>` does the same in Spanish.
+
+MIT License © 2026 endlessloop2.

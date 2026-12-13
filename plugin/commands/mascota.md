@@ -6,4 +6,4 @@ allowed-tools: Bash(node:*)
 
 !`node "${CLAUDE_PLUGIN_ROOT}/hooks/emit.js" select "$ARGUMENTS"`
 
-Dile al usuario en una sola frase corta el resultado de arriba (la mascota elegida o las opciones válidas). No hagas nada más.
+Dile al usuario en español, en una sola frase corta, el resultado de arriba (la mascota elegida o las opciones válidas). No hagas nada más.

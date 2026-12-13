@@ -8,7 +8,7 @@ A pixel-art gibbon (or the companion you pick) that lives in VS Code and Antigra
 
 It works on its own too. Without Claude Code it wanders around, naps, eats and reacts to your saves and errors.
 
-> Speech bubbles and command names are in Spanish for now.
+Gibbly speaks English and Spanish. It follows VS Code's display language, or you can pick one with the `gibbly.language` setting.
 
 ## Pets
 
@@ -16,12 +16,12 @@ It works on its own too. Without Claude Code it wanders around, naps, eats and r
 
 | Pet | Setting value | What it's like | Food |
 |---|---|---|---|
-| 🧸 Golden gibbon (default) | `gibon` | Inspired by a plush toy: grey face, white tuft, very long arms and hands clasped in front. Walks with its arms up and sings when it celebrates | fig |
-| 🐒 Purple monkey | `mono` | Early-2000s desktop-assistant vibes; original design | banana |
+| 🧸 Golden gibbon (default) | `gibbon` | Inspired by a plush toy: grey face, white tuft, very long arms and hands clasped in front. Walks with its arms up and sings when it celebrates | fig |
+| 🐒 Purple monkey | `monkey` | Early-2000s desktop-assistant vibes; original design | banana |
 | 🐵 Punch | `punch` | Baby Japanese macaque | banana |
 | 🦭 Reggie | `reggie` | Sea lion with its tongue out; barks and claps its flippers | fish |
-| 🍊 Capybara | `capibara` | Very zen; celebrates with a tangerine on its head | grass |
-| 🐕 Dachshund | `salchicha` | Wags its tail and perks up an ear when you're needed | bone |
+| 🍊 Capybara | `capybara` | Very zen; celebrates with a tangerine on its head | grass |
+| 🐕 Dachshund | `dachshund` | Wags its tail and perks up an ear when you're needed | bone |
 
 ## How it works
 
@@ -102,12 +102,12 @@ The commands are in the Command Palette (`Ctrl+Shift+P`) and on the view's toolb
 
 | Command | What it does |
 |---|---|
-| **Gibbly: Elegir mascota** | Pick a pet: gibbon, monkey, Punch, Reggie, capybara or dachshund |
-| **Gibbly: Renombrar mascota** | Give it a name (each pet keeps its own) |
-| **Gibbly: Dar de comer** | Feed it a fig, banana, fish, grass or a bone, depending on the pet |
-| **Gibbly: Hacer cosquillas** | Tickle it with a feather (😊 icon on the view) |
-| **Gibbly: Probar reacciones** | Plays every animation; handy for trying it without Claude |
-| **Gibbly: Abrir en pestaña** | Shows the pet in an editor tab |
+| **Gibbly: Choose Pet** | Pick a pet: gibbon, monkey, Punch, Reggie, capybara or dachshund |
+| **Gibbly: Rename Pet** | Give it a name (each pet keeps its own) |
+| **Gibbly: Feed** | Feed it a fig, banana, fish, grass or a bone, depending on the pet |
+| **Gibbly: Tickle** | Tickle it with a feather (😊 icon on the view) |
+| **Gibbly: Try All Reactions** | Plays every animation; handy for trying it without Claude |
+| **Gibbly: Open in Tab** | Shows the pet in an editor tab |
 
 Click the pet and it hops and says something. If it's asleep, it wakes up.
 
@@ -116,13 +116,14 @@ Click the pet and it hops and says something. If it's asleep, it wakes up.
 - The more tickles in a row, the harder it laughs.
 - On the fifth tickle within a few seconds, it runs off to the other side of the panel. While Claude is working it only laughs and stays put.
 
-You can also switch pets from Claude Code with `/gibbly:mascota reggie`.
+You can also switch pets from Claude Code with `/gibbly:pet reggie` (or, in Spanish, `/gibbly:mascota reggie`).
 
 ### Settings
 
 | Setting | Default | Description |
 |---|---|---|
-| `gibbly.pet` | `gibon` | Pet: `gibon`, `mono`, `punch`, `reggie`, `capibara` or `salchicha` |
+| `gibbly.pet` | `gibbon` | Pet: `gibbon`, `monkey`, `punch`, `reggie`, `capybara` or `dachshund` |
+| `gibbly.language` | `auto` | Language of the speech bubbles and messages: `auto` (follows VS Code), `en` or `es` |
 | `gibbly.scale` | `3` | Pixel size (2 to 5) |
 | `gibbly.reactToClaude` | `true` | React to Claude Code events |
 | `gibbly.onlyThisWorkspace` | `true` | Ignore Claude sessions from other folders |
@@ -138,14 +139,17 @@ gibbly/
 ├── plugin/                           Claude Code plugin
 │   ├── hooks/hooks.json              events → emit.js (Stop is synchronous; the rest async)
 │   ├── hooks/emit.js                 writes events.jsonl, no dependencies
-│   └── commands/mascota.md           /gibbly:mascota
+│   ├── commands/pet.md               /gibbly:pet
+│   └── commands/mascota.md           /gibbly:mascota (Spanish)
 └── extension/                        VS Code / Antigravity extension
+    ├── package.nls.json              command and setting titles in English (package.nls.es.json: Spanish)
     ├── src/extension.ts              activation, commands and settings
+    ├── src/i18n.ts                   extension messages in English and Spanish
     ├── src/claudeBridge.ts           tails events.jsonl and filters by workspace
     ├── src/reactions.ts              Claude event → reaction
     ├── src/editorReactions.ts        saves / errors
     ├── src/petViewProvider.ts        webviews (view + tabs)
-    ├── media/sprites.js              pixel art for the 6 pets + phrases
+    ├── media/sprites.js              pixel art for the 6 pets + their phrases in both languages
     ├── media/pet.js                  state machine, walking and bubbles
     └── scripts/preview.js            PNG sprite sheets, icons and README images
 ```
@@ -154,7 +158,7 @@ gibbly/
 cd extension
 npm run watch                 # rebuilds on save; F5 in VS Code opens a test window
 npm run preview               # PNGs of every pet and state in extension/preview/
-node scripts/preview.js preview --scale 6 --pets gibon --states idle,celebrate   # zoom in
+node scripts/preview.js preview --scale 6 --pets gibbon --states idle,celebrate   # zoom in
 npm run icon                  # regenerates the extension (128 px) and plugin (512 px) icons
 npm run docs                  # regenerates docs/pets.png and docs/demo.gif
 npm run package               # typecheck + build + .vsix
@@ -169,8 +173,8 @@ tail -1 ~/.gibbly/events.jsonl
 
 ### Adding a pet
 
-1. In `media/sprites.js`, write its drawing function (or reuse `drawPrimate` with a new palette). Then add the pet to `PETS` with its name, food and phrases.
-2. Add its id to the `enum` of `gibbly.pet` in `extension/package.json` and to `PETS` in `plugin/hooks/emit.js`.
+1. In `media/sprites.js`, write its drawing function (or reuse `drawPrimate` with a new palette). Then add the pet to `PETS` with its name, food and phrases, each in English (`en`) and Spanish (`es`).
+2. Add its id to the `enum` of `gibbly.pet` in `extension/package.json`, with its description in `package.nls.json` and `package.nls.es.json`. Also add it to `PETS` in `plugin/hooks/emit.js`.
 3. Check it with `npm run preview`.
 
 ### Renaming the project

@@ -1,6 +1,6 @@
 {
   "name": "gibbly",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bridge between Claude Code and the Gibbly pet: the hooks write events that the VS Code / Antigravity extension animates.",
   "author": {
     "name": "endlessloop2"

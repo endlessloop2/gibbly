@@ -2,12 +2,35 @@ import * as vscode from 'vscode';
 import { BRAND, id } from './brand';
 import { belongsToWorkspace, ClaudeBridge, ClaudeEvent, resolveEventsPath } from './claudeBridge';
 import { registerEditorReactions } from './editorReactions';
-import { PETS, PetViews } from './petViewProvider';
+import { lang, t } from './i18n';
+import { PET_ALIASES, PETS, PetViews } from './petViewProvider';
 import { mapClaudeEvent, Reaction } from './reactions';
 
 const cfg = () => vscode.workspace.getConfiguration(BRAND.id);
 
+/** Pasa los ids antiguos (gibon, mono, capibara, salchicha) a los nuevos en ajustes y nombres guardados. */
+async function migrateLegacyIds(ctx: vscode.ExtensionContext) {
+  const info = cfg().inspect<string>('pet');
+  const targets: [string | undefined, vscode.ConfigurationTarget][] = [
+    [info?.globalValue, vscode.ConfigurationTarget.Global],
+    [info?.workspaceValue, vscode.ConfigurationTarget.Workspace],
+  ];
+  for (const [value, target] of targets) {
+    if (value && PET_ALIASES[value]) await cfg().update('pet', PET_ALIASES[value], target);
+  }
+  const names = ctx.globalState.get<Record<string, string>>('names', {});
+  if (Object.keys(names).some((k) => PET_ALIASES[k])) {
+    const migrated: Record<string, string> = {};
+    for (const [k, v] of Object.entries(names)) {
+      const newKey = PET_ALIASES[k] || k;
+      if (!PET_ALIASES[k] || !(newKey in names)) migrated[newKey] = v; // si ya hay nombre con el id nuevo, gana ese
+    }
+    await ctx.globalState.update('names', migrated);
+  }
+}
+
 export function activate(ctx: vscode.ExtensionContext) {
+  void migrateLegacyIds(ctx).catch(() => undefined);
   const views = new PetViews(ctx);
   ctx.subscriptions.push(
     views,
@@ -20,7 +43,8 @@ export function activate(ctx: vscode.ExtensionContext) {
   let bridge: ClaudeBridge | undefined;
   const onClaudeEvent = (ev: ClaudeEvent) => {
     if (ev.event === 'select') {
-      if (ev.pet && PETS[ev.pet]) void cfg().update('pet', ev.pet, vscode.ConfigurationTarget.Global);
+      const pet = ev.pet ? PET_ALIASES[ev.pet] || ev.pet : undefined;
+      if (pet && PETS[pet]) void cfg().update('pet', pet, vscode.ConfigurationTarget.Global);
       return;
     }
     if (cfg().get<boolean>('onlyThisWorkspace', true) && !belongsToWorkspace(ev.cwd)) return;
@@ -62,20 +86,22 @@ export function activate(ctx: vscode.ExtensionContext) {
     ctx.subscriptions.push(vscode.commands.registerCommand(id(name), fn));
 
   command('selectPet', async () => {
+    const l = lang();
     const items = Object.entries(PETS).map(([petId, p]) => ({
-      label: `${p.emoji} ${p.label}`,
-      description: petId === views.pet ? 'actual' : undefined,
+      label: `${p.emoji} ${p.label[l]}`,
+      description: petId === views.pet ? t().current : undefined,
       petId,
     }));
-    const pick = await vscode.window.showQuickPick(items, { placeHolder: 'Elige tu mascota' });
+    const pick = await vscode.window.showQuickPick(items, { placeHolder: t().pickPet });
     if (pick) await cfg().update('pet', pick.petId, vscode.ConfigurationTarget.Global);
   });
 
   command('rename', async () => {
+    const pet = PETS[views.pet];
     const name = await vscode.window.showInputBox({
-      prompt: `Nuevo nombre para tu ${PETS[views.pet].label.toLowerCase()}`,
+      prompt: t().renamePrompt(`${pet.emoji} ${pet.label[lang()]}`),
       value: views.name,
-      validateInput: (v) => (v.trim().length > 20 ? 'Máximo 20 caracteres' : undefined),
+      validateInput: (v) => (v.trim().length > 20 ? t().maxLength : undefined),
     });
     if (name !== undefined) await views.setName(name.trim());
   });
@@ -89,6 +115,7 @@ export function activate(ctx: vscode.ExtensionContext) {
   command('show', () => vscode.commands.executeCommand(`${PetViews.viewId}.focus`));
 
   command('testReactions', async () => {
+    const label = t().testSteps;
     const steps: [Reaction, string][] = [
       ['greet', 'SessionStart'],
       ['think', 'UserPromptSubmit'],
@@ -97,10 +124,10 @@ export function activate(ctx: vscode.ExtensionContext) {
       ['alert', 'PermissionRequest'],
       ['work', 'PostToolUse'],
       ['celebrate', 'Stop'],
-      ['eat', 'Dar de comer'],
-      ['tickle', 'Hacer cosquillas'],
-      ['sleep', '5 min sin actividad'],
-      ['greet', 'despertar'],
+      ['eat', label.feed],
+      ['tickle', label.tickle],
+      ['sleep', label.idle],
+      ['greet', label.wake],
     ];
     await vscode.commands.executeCommand(`${PetViews.viewId}.focus`);
     for (const [reaction, label] of steps) {
