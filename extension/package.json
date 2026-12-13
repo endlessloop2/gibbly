@@ -1,10 +1,18 @@
 {
   "name": "gibbly",
   "displayName": "Gibbly",
-  "description": "Un gibón pixel art (o mono, Punch, Reggie, capibara o perro salchicha) que reacciona a Claude Code y a tu editor.",
+  "description": "A pixel-art gibbon (or monkey, macaque, sea lion, capybara or dachshund) that lives in your editor and reacts to Claude Code and to your code.",
   "version": "0.1.0",
   "publisher": "endlessloop2",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/endlessloop2/gibbly.git"
+  },
+  "homepage": "https://github.com/endlessloop2/gibbly#readme",
+  "bugs": {
+    "url": "https://github.com/endlessloop2/gibbly/issues"
+  },
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -13,11 +21,14 @@
   ],
   "keywords": [
     "pet",
-    "mascota",
+    "virtual pet",
+    "companion",
     "gibbon",
     "claude code",
+    "claude",
     "pixel art",
-    "antigravity"
+    "antigravity",
+    "mascota"
   ],
   "icon": "media/icon.png",
   "extensionKind": [
@@ -177,8 +188,9 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "icon": "node scripts/preview.js --icon",
+    "docs": "node scripts/preview.js --docs",
     "preview": "node scripts/preview.js",
-    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --allow-missing-repository -o gibbly.vsix"
+    "package": "npm run typecheck && npm run build && node -e \"require('fs').copyFileSync('../README.md', 'README.md')\" && vsce package --no-dependencies --baseContentUrl https://github.com/endlessloop2/gibbly/blob/main --baseImagesUrl https://github.com/endlessloop2/gibbly/raw/main -o gibbly.vsix"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

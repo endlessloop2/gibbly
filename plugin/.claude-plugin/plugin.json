@@ -1,9 +1,12 @@
 {
   "name": "gibbly",
   "version": "0.1.0",
-  "description": "Puente entre Claude Code y la mascota Gibbly: los hooks escriben eventos que la extensión de VS Code / Antigravity anima.",
+  "description": "Bridge between Claude Code and the Gibbly pet: the hooks write events that the VS Code / Antigravity extension animates.",
   "author": {
     "name": "endlessloop2"
   },
-  "license": "MIT"
+  "homepage": "https://github.com/endlessloop2/gibbly",
+  "repository": "https://github.com/endlessloop2/gibbly",
+  "license": "MIT",
+  "keywords": ["pet", "vscode", "antigravity", "pixel art"]
 }
