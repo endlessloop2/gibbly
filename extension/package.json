@@ -1,0 +1,193 @@
+{
+  "name": "gibbly",
+  "displayName": "Gibbly",
+  "description": "Un gibón pixel art (o mono, Punch, Reggie, capibara o perro salchicha) que reacciona a Claude Code y a tu editor.",
+  "version": "0.1.0",
+  "publisher": "endlessloop2",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pet",
+    "mascota",
+    "gibbon",
+    "claude code",
+    "pixel art",
+    "antigravity"
+  ],
+  "icon": "media/icon.png",
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "gibbly.petView",
+          "name": "Gibbly"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "gibbly.selectPet",
+        "title": "Elegir mascota",
+        "category": "Gibbly",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "gibbly.rename",
+        "title": "Renombrar mascota",
+        "category": "Gibbly",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "gibbly.feed",
+        "title": "Dar de comer",
+        "category": "Gibbly",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "gibbly.tickle",
+        "title": "Hacer cosquillas",
+        "category": "Gibbly",
+        "icon": "$(smiley)"
+      },
+      {
+        "command": "gibbly.testReactions",
+        "title": "Probar reacciones",
+        "category": "Gibbly",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gibbly.openInTab",
+        "title": "Abrir en pestaña",
+        "category": "Gibbly",
+        "icon": "$(window)"
+      },
+      {
+        "command": "gibbly.show",
+        "title": "Mostrar mascota",
+        "category": "Gibbly"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gibbly.feed",
+          "when": "view == gibbly.petView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gibbly.tickle",
+          "when": "view == gibbly.petView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gibbly.selectPet",
+          "when": "view == gibbly.petView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gibbly.rename",
+          "when": "view == gibbly.petView",
+          "group": "1_more@1"
+        },
+        {
+          "command": "gibbly.testReactions",
+          "when": "view == gibbly.petView",
+          "group": "1_more@2"
+        },
+        {
+          "command": "gibbly.openInTab",
+          "when": "view == gibbly.petView",
+          "group": "1_more@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Gibbly",
+      "properties": {
+        "gibbly.pet": {
+          "type": "string",
+          "enum": [
+            "gibon",
+            "mono",
+            "punch",
+            "reggie",
+            "capibara",
+            "salchicha"
+          ],
+          "enumDescriptions": [
+            "Gibón dorado",
+            "Mono morado",
+            "Punch, macaco japonés bebé",
+            "Reggie, león marino",
+            "Capibara",
+            "Perro salchicha"
+          ],
+          "default": "gibon",
+          "description": "Mascota que se muestra."
+        },
+        "gibbly.scale": {
+          "type": "number",
+          "enum": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "default": 3,
+          "description": "Tamaño de los píxeles de la mascota."
+        },
+        "gibbly.reactToClaude": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reaccionar a los eventos de Claude Code (requiere el plugin de Claude Code 'gibbly')."
+        },
+        "gibbly.onlyThisWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reaccionar solo a sesiones de Claude Code cuyo directorio está dentro de este workspace."
+        },
+        "gibbly.reactToEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reaccionar al guardar archivos y a la aparición o desaparición de errores."
+        },
+        "gibbly.eventsPath": {
+          "type": "string",
+          "default": "",
+          "description": "Ruta del archivo de eventos escrito por el plugin. Vacío = $GIBBLY_DIR/events.jsonl o ~/.gibbly/events.jsonl."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "icon": "node scripts/preview.js --icon",
+    "preview": "node scripts/preview.js",
+    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --allow-missing-repository -o gibbly.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.80.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  },
+  "author": {
+    "name": "endlessloop2"
+  }
+}

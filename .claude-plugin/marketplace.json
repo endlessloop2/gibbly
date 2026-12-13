@@ -1,0 +1,16 @@
+{
+  "name": "gibbly",
+  "owner": {
+    "name": "endlessloop2"
+  },
+  "metadata": {
+    "description": "Marketplace local de Gibbly, la mascota para Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "gibbly",
+      "source": "./plugin",
+      "description": "Avisa a la mascota Gibbly (extensión de VS Code / Antigravity) de lo que hace Claude Code."
+    }
+  ]
+}
