@@ -1,159 +1,193 @@
 # Gibbly
 
-Un gibón pixel art (o el compañero que elijas) que vive en VS Code y en Antigravity y reacciona a lo que hace Claude Code: piensa cuando le escribes, teclea cuando Claude edita, se preocupa si algo falla, te avisa cuando Claude necesita permiso y celebra cuando termina.
+**English** · [Español](README.es.md)
 
-Mascotas:
+A pixel-art gibbon (or the companion you pick) that lives in VS Code and Antigravity and reacts to what Claude Code is doing. It thinks when you send a prompt and types while Claude edits. It worries when something fails, waves when Claude needs your permission and celebrates when the task is done.
 
-| Mascota | Descripción | Comida |
-|---|---|---|
-| 🧸 Gibón dorado (por defecto) | Inspirado en un peluche: cara gris, mechón blanco, brazos larguísimos y las manos juntas por delante. Camina con los brazos en alto y celebra cantando | higo |
-| 🐒 Mono morado | Estilo asistente de escritorio de los 2000; diseño original | plátano |
-| 🐵 Punch | Macaco japonés bebé | plátano |
-| 🦭 Reggie | León marino con la lengua afuera; ladra y aplaude con las aletas | pescado |
-| 🍊 Capibara | Muy zen; celebra con una mandarina en la cabeza | pastito |
-| 🐕 Perro salchicha | Mueve la cola, levanta la oreja cuando te llaman | hueso |
+![Gibbly pets reacting to a Claude Code session](docs/demo.gif)
 
-## Cómo funciona
+It works on its own too. Without Claude Code it wanders around, naps, eats and reacts to your saves and errors.
+
+Gibbly speaks English and Spanish. It follows VS Code's display language, or you can pick one with the `gibbly.language` setting.
+
+## Pets
+
+![The six pets](docs/pets.png)
+
+| Pet | Setting value | What it's like | Food |
+|---|---|---|---|
+| 🧸 Golden gibbon (default) | `gibbon` | Inspired by a plush toy: grey face, white tuft, very long arms and hands clasped in front. Walks with its arms up and sings when it celebrates | fig |
+| 🐒 Purple monkey | `monkey` | Early-2000s desktop-assistant vibes; original design | banana |
+| 🐵 Punch | `punch` | Baby Japanese macaque | banana |
+| 🦭 Reggie | `reggie` | Sea lion with its tongue out; barks and claps its flippers | fish |
+| 🍊 Capybara | `capybara` | Very zen; celebrates with a tangerine on its head | grass |
+| 🐕 Dachshund | `dachshund` | Wags its tail and perks up an ear when you're needed | bone |
+
+## How it works
 
 ```
-Claude Code ──hook──▶ plugin/hooks/emit.js ──▶ ~/.gibbly/events.jsonl ──▶ extensión ──▶ mascota animada
+Claude Code ──hook──▶ plugin/hooks/emit.js ──▶ ~/.gibbly/events.jsonl ──▶ extension ──▶ animated pet
 ```
 
-1. **El plugin de Claude Code** (`plugin/`) registra hooks. En cada evento, `emit.js` añade una línea JSON a `~/.gibbly/events.jsonl`. Solo guarda metadatos (evento, herramienta, carpeta), nunca el texto de tus prompts ni de tus archivos.
-2. **La extensión** (`extension/`) sigue ese archivo y le pasa cada evento a la mascota, que cambia de animación.
+Gibbly has two parts:
 
-| Evento de Claude Code | Reacción |
+1. **The Claude Code plugin** (`plugin/`) registers hooks. On every event, `emit.js` appends one JSON line to `~/.gibbly/events.jsonl`.
+2. **The VS Code extension** (`extension/`) follows that file and passes each event to the pet, which switches animation.
+
+| Claude Code event | The pet… |
 |---|---|
-| `SessionStart` | saluda |
-| `UserPromptSubmit` | piensa (globo `…`) |
-| `PreToolUse` / `PostToolUse` | teclea en su portátil |
-| `PostToolUseFailure`, `StopFailure` o herramienta con error | se preocupa |
-| `PermissionRequest`, `Notification`, `AskUserQuestion` | te avisa con `!` |
-| `Stop` | celebra y suma una tarea al contador |
-| 5 min sin actividad | se duerme (`zzZ`) |
+| `SessionStart` | says hi |
+| `UserPromptSubmit` | thinks (`…` bubble) |
+| `PreToolUse` / `PostToolUse` | types on its laptop |
+| `PostToolUseFailure`, `StopFailure` or a tool error | worries |
+| `PermissionRequest`, `Notification`, `AskUserQuestion` | waves at you with a `!` |
+| `Stop` | celebrates and adds one to its task counter |
+| 5 minutes of inactivity | falls asleep (`zzZ`) |
 
-Sin el plugin la mascota también funciona: pasea, duerme, se alegra al guardar y se preocupa si aparecen errores en el archivo activo.
+You don't need the plugin to use the pet. Without it, the pet still wanders, sleeps, cheers when you save and worries when errors show up in the active file. It just doesn't react to Claude.
 
-## Instalación
+### Privacy
 
-### 1. Extensión en VS Code
+The plugin only records metadata: the event name, the tool name, the working folder and a short session id. It never stores your prompts or file contents. The file stays on your machine, is trimmed when it grows past 256 KB, and nothing is sent over the network.
+
+## Installation
+
+### 1. Extension in VS Code
+
+Gibbly isn't on the VS Code Marketplace or Open VSX yet, so for now build the `.vsix` from source (needs Node.js 20+):
 
 ```bash
-cd extension
+git clone https://github.com/endlessloop2/gibbly.git
+cd gibbly/extension
 npm install
-npm run package                        # genera extension/gibbly.vsix
+npm run package                        # creates extension/gibbly.vsix
 code --install-extension gibbly.vsix --force
 ```
 
-Abre el Explorer: abajo aparece la sección **Gibbly**. Puedes arrastrarla al panel inferior o a la barra lateral secundaria.
+Open the Explorer: a **Gibbly** section appears at the bottom. You can drag it to the bottom panel or to the secondary sidebar.
 
-### 2. Extensión en Antigravity
+### 2. Extension in Antigravity
 
-Antigravity es un fork de VS Code, así que usa el mismo `.vsix`: abre Extensions, pulsa `…`, elige **Install from VSIX…** y selecciona `extension/gibbly.vsix`.
+Antigravity is a VS Code fork, so it uses the same `.vsix`. Open Extensions, click `…`, choose **Install from VSIX…** and select `extension/gibbly.vsix`.
 
-> **WSL:** la extensión corre del lado del workspace (`extensionKind: workspace`). Si Claude Code corre en WSL, el editor tiene que estar conectado a WSL para que ambos vean el mismo `~/.gibbly`. Si no es posible, apunta los dos a la misma ruta con la variable de entorno `GIBBLY_DIR` (plugin) y el ajuste `gibbly.eventsPath` (extensión).
+> **WSL:** the extension runs on the workspace side (`extensionKind: workspace`). If Claude Code runs in WSL, the editor has to be connected to WSL so both see the same `~/.gibbly`. If that isn't possible, point both at the same path with the `GIBBLY_DIR` environment variable (plugin) and the `gibbly.eventsPath` setting (extension).
 
-### 3. Plugin de Claude Code
+### 3. Claude Code plugin
 
-Dentro de Claude Code:
+Inside Claude Code (2.1.275 or later):
 
 ```
-/plugin marketplace add /ruta/a/gibbly
+/plugin install gibbly --marketplace endlessloop2/gibbly
+```
+
+On older versions, add the marketplace first:
+
+```
+/plugin marketplace add endlessloop2/gibbly
 /plugin install gibbly@gibbly
 ```
 
-O desde la terminal:
+Or from the terminal:
 
 ```bash
-claude plugin marketplace add /ruta/a/gibbly
+claude plugin marketplace add endlessloop2/gibbly
 claude plugin install gibbly@gibbly
 ```
 
-Los hooks se cargan al iniciar una sesión nueva de Claude Code.
+The hooks load when you start a new Claude Code session. The plugin works with Claude Code anywhere it runs: the terminal, VS Code or Antigravity.
 
-## Uso
+## Usage
 
-Los comandos están en la paleta (`Ctrl+Shift+P`) y en los iconos de la vista:
+The commands are in the Command Palette (`Ctrl+Shift+P`) and on the view's toolbar:
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| **Gibbly: Elegir mascota** | Cambia entre gibón, mono, Punch, Reggie, capibara y salchicha |
-| **Gibbly: Renombrar mascota** | Le pone nombre (cada mascota guarda el suyo) |
-| **Gibbly: Dar de comer** | Higo, plátano, pescado, pastito o hueso, según la mascota |
-| **Gibbly: Hacer cosquillas** | Le hace cosquillas con una pluma (icono 😊 de la vista) |
-| **Gibbly: Probar reacciones** | Recorre todas las animaciones; útil para probar sin Claude |
-| **Gibbly: Abrir en pestaña** | Muestra la mascota en una pestaña del editor |
+| **Gibbly: Choose Pet** | Pick a pet: gibbon, monkey, Punch, Reggie, capybara or dachshund |
+| **Gibbly: Rename Pet** | Give it a name (each pet keeps its own) |
+| **Gibbly: Feed** | Feed it a fig, banana, fish, grass or a bone, depending on the pet |
+| **Gibbly: Tickle** | Tickle it with a feather (😊 icon on the view) |
+| **Gibbly: Try All Reactions** | Plays every animation; handy for trying it without Claude |
+| **Gibbly: Open in Tab** | Shows the pet in an editor tab |
 
-Si haces clic sobre la mascota, salta y te dice algo. Si está dormida, se despierta.
+Click the pet and it hops and says something. If it's asleep, it wakes up.
 
-**Cosquillas:** frota el ratón de un lado a otro sobre la mascota, o usa el botón 😊. Se ríe con los ojos apretados `> <` y se abraza la barriga; si es un cuadrúpedo, patalea. Cuantas más cosquillas seguidas le hagas, más fuerte se ríe. A la quinta en pocos segundos se escapa corriendo al otro lado del panel. Mientras Claude está trabajando no huye, solo se ríe.
+**Tickling:** rub the mouse back and forth over the pet, or press the 😊 button.
+- It laughs with squeezed eyes `> <` and hugs its belly. The four-legged pets kick their legs instead.
+- The more tickles in a row, the harder it laughs.
+- On the fifth tickle within a few seconds, it runs off to the other side of the panel. While Claude is working it only laughs and stays put.
 
-Desde Claude Code también puedes cambiar de mascota con `/gibbly:mascota reggie`.
+You can also switch pets from Claude Code with `/gibbly:pet reggie` (or, in Spanish, `/gibbly:mascota reggie`).
 
-### Ajustes
+### Settings
 
-| Ajuste | Por defecto | Descripción |
+| Setting | Default | Description |
 |---|---|---|
-| `gibbly.pet` | `gibon` | Mascota: `gibon`, `mono`, `punch`, `reggie`, `capibara` o `salchicha` |
-| `gibbly.scale` | `3` | Tamaño de cada píxel (2 a 5) |
-| `gibbly.reactToClaude` | `true` | Reaccionar a los eventos de Claude Code |
-| `gibbly.onlyThisWorkspace` | `true` | Ignorar sesiones de Claude de otras carpetas |
-| `gibbly.reactToEditor` | `true` | Reaccionar al guardar y a los errores |
-| `gibbly.eventsPath` | `""` | Ruta alternativa de `events.jsonl` |
+| `gibbly.pet` | `gibbon` | Pet: `gibbon`, `monkey`, `punch`, `reggie`, `capybara` or `dachshund` |
+| `gibbly.language` | `auto` | Language of the speech bubbles and messages: `auto` (follows VS Code), `en` or `es` |
+| `gibbly.scale` | `3` | Pixel size (2 to 5) |
+| `gibbly.reactToClaude` | `true` | React to Claude Code events |
+| `gibbly.onlyThisWorkspace` | `true` | Ignore Claude sessions from other folders |
+| `gibbly.reactToEditor` | `true` | React to saves and errors |
+| `gibbly.eventsPath` | `""` | Custom path to `events.jsonl` |
 
-## Desarrollo
+## Development
 
 ```
 gibbly/
-├── .claude-plugin/marketplace.json   marketplace local
-├── plugin/                           plugin de Claude Code
-│   ├── hooks/hooks.json              eventos → emit.js (Stop síncrono; el resto async)
-│   ├── hooks/emit.js                 escribe events.jsonl, sin dependencias
-│   └── commands/mascota.md           /gibbly:mascota
-└── extension/                        extensión VS Code / Antigravity
-    ├── src/extension.ts              activación, comandos y ajustes
-    ├── src/claudeBridge.ts           sigue events.jsonl (tail) y filtra por workspace
-    ├── src/reactions.ts              evento de Claude → reacción
-    ├── src/editorReactions.ts        guardar / errores
-    ├── src/petViewProvider.ts        webviews (vista + pestañas)
-    ├── media/sprites.js              dibujo pixel art de las 6 mascotas + frases
-    ├── media/pet.js                  máquina de estados, paseo y globos
-    └── scripts/preview.js            hojas de sprites en PNG y el icono
+├── .claude-plugin/marketplace.json   plugin marketplace
+├── docs/                             README images (generated)
+├── plugin/                           Claude Code plugin
+│   ├── hooks/hooks.json              events → emit.js (Stop is synchronous; the rest async)
+│   ├── hooks/emit.js                 writes events.jsonl, no dependencies
+│   ├── commands/pet.md               /gibbly:pet
+│   └── commands/mascota.md           /gibbly:mascota (Spanish)
+└── extension/                        VS Code / Antigravity extension
+    ├── package.nls.json              command and setting titles in English (package.nls.es.json: Spanish)
+    ├── src/extension.ts              activation, commands and settings
+    ├── src/i18n.ts                   extension messages in English and Spanish
+    ├── src/claudeBridge.ts           tails events.jsonl and filters by workspace
+    ├── src/reactions.ts              Claude event → reaction
+    ├── src/editorReactions.ts        saves / errors
+    ├── src/petViewProvider.ts        webviews (view + tabs)
+    ├── media/sprites.js              pixel art for the 6 pets + their phrases in both languages
+    ├── media/pet.js                  state machine, walking and bubbles
+    └── scripts/preview.js            PNG sprite sheets, icons and README images
 ```
 
 ```bash
 cd extension
-npm run watch                 # recompila al guardar; F5 en VS Code abre una ventana de prueba
-npm run preview               # PNGs de todas las mascotas y estados en extension/preview/
-node scripts/preview.js preview --scale 6 --pets gibon --states idle,celebrate   # zoom
-npm run icon                  # regenera los iconos de la extensión (128 px) y del plugin (512 px)
+npm run watch                 # rebuilds on save; F5 in VS Code opens a test window
+npm run preview               # PNGs of every pet and state in extension/preview/
+node scripts/preview.js preview --scale 6 --pets gibbon --states idle,celebrate   # zoom in
+npm run icon                  # regenerates the extension (128 px) and plugin (512 px) icons
+npm run docs                  # regenerates docs/pets.png and docs/demo.gif
 npm run package               # typecheck + build + .vsix
 ```
 
-Probar el hook sin Claude:
+Test the hook without Claude:
 
 ```bash
 echo '{"hook_event_name":"Stop","cwd":"'"$PWD"'"}' | node plugin/hooks/emit.js
 tail -1 ~/.gibbly/events.jsonl
 ```
 
-### Añadir una mascota
+### Adding a pet
 
-1. En `media/sprites.js`, escribe la función de dibujo (o reutiliza `drawPrimate` con otra paleta) y añade la mascota a `PETS` con su nombre, comida y frases.
-2. Agrega su id al `enum` de `gibbly.pet` en `extension/package.json` y a `PETS` en `plugin/hooks/emit.js`.
-3. Revísala con `npm run preview`.
+1. In `media/sprites.js`, write its drawing function (or reuse `drawPrimate` with a new palette). Then add the pet to `PETS` with its name, food and phrases, each in English (`en`) and Spanish (`es`).
+2. Add its id to the `enum` of `gibbly.pet` in `extension/package.json`, with its description in `package.nls.json` and `package.nls.es.json`. Also add it to `PETS` in `plugin/hooks/emit.js`.
+3. Check it with `npm run preview`.
 
-### Renombrar el proyecto
+### Renaming the project
 
-El nombre aparece en estos sitios:
+The name appears in these places:
 
-- `extension/src/brand.ts`: id, nombre visible, carpeta de eventos y variable de entorno.
-- `extension/package.json`: `name`, `displayName` y el prefijo `gibbly.` de comandos, vista y ajustes.
-- `plugin/.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json`: el campo `name`.
-- `plugin/hooks/emit.js`: la carpeta `.gibbly` y la variable `GIBBLY_DIR`.
+- `extension/src/brand.ts`: id, display name, events folder and environment variable.
+- `extension/package.json`: `name`, `displayName` and the `gibbly.` prefix of commands, the view and settings.
+- `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`: the `name` field.
+- `plugin/hooks/emit.js`: the `.gibbly` folder and the `GIBBLY_DIR` variable.
 
-Si lo renombras, evita "Claude" en el nombre, porque es una marca de Anthropic.
+If you rename it, avoid "Claude" in the name, because it's an Anthropic trademark.
 
-## Licencia
+## License
 
 [MIT](LICENSE) © 2026 endlessloop2

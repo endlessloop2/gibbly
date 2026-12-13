@@ -4,7 +4,8 @@
 // Solo guarda metadatos (evento, herramienta, cwd), nunca el contenido de prompts ni archivos.
 // Nunca falla: cualquier error se ignora y sale con código 0 para no bloquear a Claude.
 //
-// Uso manual:  node emit.js select <gibon|mono|punch|reggie|capibara|salchicha>
+// Uso manual:  node emit.js select <gibbon|monkey|punch|reggie|capybara|dachshund>
+//               (también acepta los nombres en español: gibon, mono, capibara, salchicha)
 'use strict';
 
 const fs = require('fs');
@@ -12,7 +13,8 @@ const os = require('os');
 const path = require('path');
 
 const MAX_BYTES = 256 * 1024;
-const PETS = ['gibon', 'mono', 'punch', 'reggie', 'capibara', 'salchicha'];
+const PETS = ['gibbon', 'monkey', 'punch', 'reggie', 'capybara', 'dachshund'];
+const ALIASES = { gibon: 'gibbon', mono: 'monkey', capibara: 'capybara', salchicha: 'dachshund' };
 
 function eventsFile() {
   const dir = process.env.GIBBLY_DIR || path.join(os.homedir(), '.gibbly');
@@ -66,13 +68,14 @@ function readStdin(timeoutMs) {
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === 'select') {
-    const pet = String(arg || '').toLowerCase().trim();
+    const key = String(arg || '').toLowerCase().trim();
+    const pet = ALIASES[key] || key;
     if (!PETS.includes(pet)) {
-      console.log(`Mascota desconocida "${arg || ''}". Opciones: ${PETS.join(', ')}`);
+      console.log(`Unknown pet "${arg || ''}". Options: ${PETS.join(', ')}`);
       return;
     }
     append({ ts: Date.now(), event: 'select', pet, cwd: process.cwd() });
-    console.log(`Mascota cambiada a: ${pet}`);
+    console.log(`Pet switched to: ${pet}`);
     return;
   }
   const raw = await readStdin(2000);

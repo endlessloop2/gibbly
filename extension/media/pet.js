@@ -19,8 +19,20 @@
   const WALK_SPEED = 9; // píxeles lógicos por segundo
   const GROUND = 4;
 
+  // Textos propios del panel (las frases de cada mascota están en sprites.js).
+  const UI = {
+    en: {
+      tooltip: (c) => `${c.name} · ${c.tasks} ${c.tasks === 1 ? 'task' : 'tasks'} done with Claude · click to say hi · rub to tickle`,
+      hello: (name) => `I'm ${name}!`,
+    },
+    es: {
+      tooltip: (c) => `${c.name} · ${c.tasks} ${c.tasks === 1 ? 'tarea completada' : 'tareas completadas'} con Claude · clic para saludar · frota para hacerle cosquillas`,
+      hello: (name) => `¡Soy ${name}!`,
+    },
+  };
+
   const saved = vscode.getState() || {};
-  let cfg = { pet: saved.pet || 'gibon', name: '', scale: 3, tasks: 0 };
+  let cfg = { pet: S.petId(saved.pet), lang: 'en', name: '', scale: 3, tasks: 0 };
   let x = typeof saved.x === 'number' ? saved.x : null;
   let dir = saved.dir || 1;
   let target = null;
@@ -42,7 +54,8 @@
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => (arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '');
-  const pet = () => S.PETS[cfg.pet] || S.PETS.gibon;
+  const pet = () => S.PETS[S.petId(cfg.pet)];
+  const ui = () => UI[cfg.lang] || UI.en;
   const spriteW = () => S.W * cfg.scale;
   const spriteH = () => S.H * cfg.scale;
   const maxX = () => Math.max(0, scene.clientWidth - spriteW());
@@ -65,7 +78,8 @@
   }
 
   function phrase(kind) {
-    return pick(pet().phrases[kind]);
+    const phrases = pet().phrases[cfg.lang] || pet().phrases.en;
+    return pick(phrases[kind]);
   }
 
   function ambientState(now) {
@@ -276,8 +290,9 @@
       const changed = msg.pet !== cfg.pet;
       cfg = { ...cfg, ...msg };
       resize();
-      canvas.title = `${cfg.name} · ${cfg.tasks} tareas completadas con Claude · clic para saludar · frota para hacerle cosquillas`;
-      if (changed) say(`¡Soy ${cfg.name}!`, 2500);
+      document.documentElement.lang = cfg.lang;
+      canvas.title = ui().tooltip(cfg);
+      if (changed) say(ui().hello(cfg.name), 2500);
     } else if (msg.type === 'react') {
       react(msg);
     }

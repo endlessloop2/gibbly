@@ -1,17 +1,33 @@
 import * as vscode from 'vscode';
 import { BRAND, id } from './brand';
+import { Lang, lang, t } from './i18n';
 import type { ReactMessage } from './reactions';
 
+interface PetInfo {
+  label: Record<Lang, string>;
+  emoji: string;
+  defaultName: string;
+  food: Record<Lang, string>;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const Sprites: { PETS: Record<string, { label: string; emoji: string; defaultName: string; food: string }> } =
-  require('../media/sprites.js');
+const Sprites: {
+  PETS: Record<string, PetInfo>;
+  ALIASES: Record<string, string>;
+  DEFAULT_PET: string;
+  petId(id: unknown): string;
+} = require('../media/sprites.js');
 
 export const PETS = Sprites.PETS;
-export type PetId = keyof typeof PETS & string;
+/** Ids antiguos (en español) → ids actuales. */
+export const PET_ALIASES = Sprites.ALIASES;
+/** Normaliza un id de mascota (acepta los antiguos); si no existe, la mascota por defecto. */
+export const petId = Sprites.petId;
 
 export interface PetConfig {
   type: 'config';
   pet: string;
+  lang: Lang;
   name: string;
   scale: number;
   tasks: number;
@@ -31,8 +47,7 @@ export class PetViews implements vscode.WebviewViewProvider, vscode.Disposable {
 
   // ── Estado ──────────────────────────────────────────────
   get pet(): string {
-    const p = vscode.workspace.getConfiguration(BRAND.id).get<string>('pet', 'gibon');
-    return PETS[p] ? p : 'gibon';
+    return petId(vscode.workspace.getConfiguration(BRAND.id).get<string>('pet'));
   }
   get name(): string {
     const names = this.ctx.globalState.get<Record<string, string>>('names', {});
@@ -54,7 +69,7 @@ export class PetViews implements vscode.WebviewViewProvider, vscode.Disposable {
 
   config(): PetConfig {
     const scale = vscode.workspace.getConfiguration(BRAND.id).get<number>('scale', 3);
-    return { type: 'config', pet: this.pet, name: this.name, scale, tasks: this.tasks };
+    return { type: 'config', pet: this.pet, lang: lang(), name: this.name, scale, tasks: this.tasks };
   }
 
   // ── Mensajes ────────────────────────────────────────────
@@ -64,7 +79,7 @@ export class PetViews implements vscode.WebviewViewProvider, vscode.Disposable {
 
   pushConfig() {
     this.post(this.config());
-    if (this.view) this.view.description = `${this.name} · ${this.tasks} tareas`;
+    if (this.view) this.view.description = `${this.name} · ${t().tasks(this.tasks)}`;
   }
 
   // ── Vista del Explorer ──────────────────────────────────
@@ -108,7 +123,7 @@ export class PetViews implements vscode.WebviewViewProvider, vscode.Disposable {
     const media = (f: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.ctx.extensionUri, 'media', f));
     const nonce = Array.from({ length: 32 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
     return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${lang()}">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
